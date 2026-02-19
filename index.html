@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBA休憩室 🎯</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: #161616;
+    --accent: #ff6b35;
+    --accent2: #ffd166;
+    --accent3: #06d6a0;
+    --text: #f0ede8;
+    --muted: #888;
+    --border: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 20px 20px;
+    position: relative;
+  }
+
+  .timer-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 1s linear;
+    z-index: 100;
+  }
+
+  .title {
+    font-family: 'Zen Kurenaido', serif;
+    font-size: clamp(2rem, 6vw, 4rem);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  .timer-display {
+    margin-top: 16px;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--accent2);
+    letter-spacing: 0.05em;
+  }
+
+  .timer-btn {
+    margin-top: 8px;
+    background: none;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 6px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .timer-btn:hover { background: var(--accent); color: #000; }
+
+  /* Navigation tabs */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.85rem;
+    transition: all 0.25s;
+  }
+
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+
+  /* Sections */
+  .section { display: none; padding: 20px; max-width: 800px; margin: 0 auto; }
+  .section.active { display: block; animation: fadeUp 0.4s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === LAUGH SECTION === */
+  .joke-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .joke-card::before {
+    content: '"';
+    position: absolute;
+    top: -20px; left: 16px;
+    font-size: 10rem;
+    color: var(--accent);
+    opacity: 0.08;
+    font-family: serif;
+    line-height: 1;
+  }
+
+  .joke-category {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    letter-spacing: 0.1em;
+  }
+
+  .joke-text {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    line-height: 1.8;
+    color: var(--text);
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .punchline {
+    margin-top: 20px;
+    padding: 16px;
+    background: rgba(255, 107, 53, 0.1);
+    border-radius: 10px;
+    border-left: 3px solid var(--accent);
+    display: none;
+    font-size: 1.1rem;
+    color: var(--accent2);
+    font-weight: 700;
+  }
+
+  .reaction-bar {
+    margin-top: 20px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .reaction-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .reaction-btn:hover { transform: scale(1.1); }
+  .reaction-btn.clicked { animation: pop 0.3s ease; }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .btn-primary {
+    margin-top: 24px;
+    background: linear-gradient(135deg, var(--accent), #ff8c5a);
+    color: #000;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,107,53,0.4); }
+
+  .btn-secondary {
+    margin-top: 12px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 10px 24px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--muted); color: var(--text); }
+
+  /* === QUIZ SECTION === */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+  }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .quiz-progress {
+    display: flex;
+    gap: 6px;
+  }
+
+  .progress-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .progress-dot.done { background: var(--accent3); }
+  .progress-dot.current { background: var(--accent); }
+
+  .score-display {
+    color: var(--accent2);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .quiz-question {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    line-height: 1.7;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .quiz-option {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.95rem;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .quiz-option:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .quiz-option.correct { background: rgba(6,214,160,0.15); border-color: var(--accent3); color: var(--accent3); }
+  .quiz-option.wrong { background: rgba(255,70,70,0.1); border-color: #ff4646; color: #ff4646; }
+  .quiz-option:disabled { cursor: default; }
+
+  .quiz-feedback {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    display: none;
+  }
+  .quiz-feedback.correct-fb { background: rgba(6,214,160,0.1); border-left: 3px solid var(--accent3); color: var(--accent3); }
+  .quiz-feedback.wrong-fb { background: rgba(255,70,70,0.1); border-left: 3px solid #ff4646; color: #ff8a8a; }
+
+  .quiz-result {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .result-emoji { font-size: 4rem; margin-bottom: 16px; }
+  .result-score { font-size: 2rem; font-weight: 900; color: var(--accent2); margin-bottom: 8px; }
+  .result-msg { color: var(--muted); margin-bottom: 24px; line-height: 1.7; }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 12px;
+    top: -20px;
+    animation: confettiFall linear forwards;
+    border-radius: 2px;
+    z-index: 1000;
+  }
+
+  @keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* === TOGGLE SECTION === */
+  .toggle-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .heal-content { min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+
+  .big-emoji { font-size: 5rem; animation: breathe 4s ease-in-out infinite; }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .heal-text { font-size: 1.1rem; color: var(--muted); line-height: 1.8; }
+  .heal-label { color: var(--accent2); font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; }
+
+  .affirmation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .affirmation-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    transition: all 0.25s;
+    cursor: default;
+  }
+  .affirmation-item:hover { border-color: var(--accent3); transform: translateY(-2px); }
+
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<div class="timer-bar" id="timerBar"></div>
+
+<header>
+  <div class="title">MBA休憩室</div>
+  <div class="subtitle">レポートの合間の3〜5分チャージ ☕</div>
+  <div class="timer-display" id="timerDisplay">05:00</div>
+  <button class="timer-btn" id="timerBtn" onclick="startTimer()">▶ タイマースタート</button>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showSection('laugh')">😂 あるある川柳</button>
+  <button class="tab" onclick="showSection('quiz')">🧠 MBA脳クイズ</button>
+  <button class="tab" onclick="showSection('heal')">🌿 癒しチャージ</button>
+</div>
+
+<!-- LAUGH SECTION -->
+<div class="section active" id="section-laugh">
+  <div class="joke-card">
+    <div class="joke-category" id="jokeCategory">MBA あるある</div>
+    <div class="joke-text" id="jokeText">レポートが終わった翌朝<br>また新しいレポート課題が来てた</div>
+    <div class="punchline" id="jokePunchline">これが「PDCAサイクルを回す」ということか……</div>
+    <div class="reaction-bar">
+      <button class="reaction-btn" onclick="react(this)">😭 わかる</button>
+      <button class="reaction-btn" onclick="react(this)">🤣 笑った</button>
+      <button class="reaction-btn" onclick="react(this)">😇 成仏</button>
+    </div>
+    <br>
+    <button class="btn-primary" onclick="showPunchline()">オチを見る 👀</button>
+    <button class="btn-secondary" onclick="nextJoke()">次のネタへ →</button>
+  </div>
+</div>
+
+<!-- QUIZ SECTION -->
+<div class="section" id="section-quiz">
+  <div class="quiz-card">
+    <div id="quizMain">
+      <div class="quiz-header">
+        <div class="quiz-progress" id="quizProgress"></div>
+        <div class="score-display">得点: <span id="scoreNum">0</span> / <span id="totalNum">5</span></div>
+      </div>
+      <div class="quiz-question" id="questionText"></div>
+      <div class="quiz-options" id="optionsList"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <button class="btn-primary" id="nextQuizBtn" onclick="nextQuestion()" style="display:none;margin-top:16px;">次の問題 →</button>
+    </div>
+    <div class="quiz-result" id="quizResult" style="display:none">
+      <div class="result-emoji" id="resultEmoji"></div>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-msg" id="resultMsg"></div>
+      <button class="btn-primary" onclick="restartQuiz()">もう一度挑戦 🔄</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEAL SECTION -->
+<div class="section" id="section-heal">
+  <div class="toggle-card">
+    <div class="heal-label">今日もよく頑張っています</div>
+    <div class="heal-content">
+      <div class="big-emoji" id="healEmoji">🌿</div>
+      <div class="heal-text" id="healText">深呼吸して。<br>あなたはすでに十分すごい。</div>
+    </div>
+    <button class="btn-primary" onclick="nextHeal()" style="margin-top:24px;">次のメッセージ 🍃</button>
+  </div>
+  <div class="affirmation-grid" style="margin-top:20px;">
+    <div class="affirmation-item">📊 ポーターの5力分析も、最初は誰も知らなかった</div>
+    <div class="affirmation-item">☕ コーヒーの力を借りることも戦略のうち</div>
+    <div class="affirmation-item">📚 レポートを書いた数だけ、思考が鍛えられている</div>
+    <div class="affirmation-item">🌙 徹夜した夜は、未来の自分への投資</div>
+    <div class="affirmation-item">🤝 仲間がいる限り、あなたは一人じゃない</div>
+    <div class="affirmation-item">🎯 グループワークの衝突も、リアルなケーススタディ</div>
+  </div>
+</div>
+
+<footer>MBA休憩室 — 学びと笑いで充電しよう ✨</footer>
+
+<script>
+// ===== TIMER =====
+let timerInterval = null;
+let remaining = 300;
+let running = false;
+
+function startTimer() {
+  if (running) {
+    clearInterval(timerInterval);
+    running = false;
+    document.getElementById('timerBtn').textContent = '▶ タイマースタート';
+    return;
+  }
+  remaining = 300;
+  running = true;
+  document.getElementById('timerBtn').textContent = '⏸ 一時停止';
+  timerInterval = setInterval(() => {
+    remaining--;
+    const m = Math.floor(remaining / 60).toString().padStart(2, '0');
+    const s = (remaining % 60).toString().padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    const pct = (1 - remaining / 300) * 100;
+    document.getElementById('timerBar').style.width = pct + '%';
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      running = false;
+      document.getElementById('timerDisplay').textContent = '🔔 時間です！';
+      document.getElementById('timerBtn').textContent = '▶ もう一度';
+      document.getElementById('timerBar').style.background = 'var(--accent3)';
+    }
+  }, 1000);
+}
+
+// ===== TABS =====
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'quiz' && currentQ === 0) initQuiz();
+}
+
+// ===== JOKES =====
+const jokes = [
+  { cat: 'MBA あるある', text: 'レポートが終わった翌朝\nまた新しいレポート課題が来てた', punch: 'これが「PDCAサイクルを回す」ということか……' },
+  { cat: 'グループワーク', text: 'グループワーク開始5分で\n全員がリーダーシップを発揮し始めた', punch: 'コンフリクト・マネジメントの実地演習が始まった' },
+  { cat: 'MBA あるある', text: '教授に「いい視点ですね」と言われ\n自分が何を言ったか忘れた', punch: '次のフレームワーク発見の瞬間だったかもしれない' },
+  { cat: '社会人の限界', text: '仕事終わりの講義で必死にメモするも\n帰りの電車で解読不能な文字列が残った', punch: '「創造的破壊」の痕跡である' },
+  { cat: 'ケース分析', text: 'ハーバードのケーススタディを読む\n主人公の会社がうちの会社に見えてきた', punch: 'リアリティが高すぎる学習体験である' },
+  { cat: 'MBA あるある', text: '飲み会でもつい\nフレームワークで状況分析し始める', punch: '「この居酒屋、ポジショニングが独自だな」' },
+  { cat: 'レポート沼', text: 'はじめに・本論・まとめを書いた\nまとめを書いている間に「はじめに」が嘘になった', punch: '仮説と検証の間で何かが起きた' },
+];
+
+let jokeIndex = 0;
+let punchlineShown = false;
+
+function renderJoke() {
+  const j = jokes[jokeIndex % jokes.length];
+  document.getElementById('jokeCategory').textContent = j.cat;
+  document.getElementById('jokeText').innerHTML = j.text.replace(/\n/g, '<br>');
+  document.getElementById('jokePunchline').textContent = j.punch;
+  document.getElementById('jokePunchline').style.display = 'none';
+  punchlineShown = false;
+}
+
+function showPunchline() {
+  document.getElementById('jokePunchline').style.display = 'block';
+  document.getElementById('jokePunchline').style.animation = 'fadeUp 0.4s ease';
+  punchlineShown = true;
+}
+
+function nextJoke() {
+  jokeIndex++;
+  renderJoke();
+}
+
+function react(btn) {
+  btn.classList.add('clicked');
+  btn.style.background = 'rgba(255,107,53,0.15)';
+  btn.style.borderColor = 'var(--accent)';
+  setTimeout(() => btn.classList.remove('clicked'), 300);
+}
+
+renderJoke();
+
+// ===== QUIZ =====
+const questions = [
+  {
+    q: '「ブルーオーシャン戦略」を提唱したのは誰でしょう？（MBAあるある問題①）',
+    options: ['マイケル・ポーター', 'W・チャン・キム＆ルネ・モボルニュ', 'ピーター・ドラッカー', 'フィリップ・コトラー'],
+    correct: 1,
+    feedback: '正解！W・チャン・キムとルネ・モボルニュが2005年に提唱。競合のいない「青い海」を創ることで競争を無意味にする戦略です。'
+  },
+  {
+    q: 'SWOT分析の「W」は何の略でしょう？',
+    options: ['Win（勝利）', 'Weakness（弱み）', 'World（世界）', 'Work（仕事）'],
+    correct: 1,
+    feedback: '正解！Weakness（弱み）です。強み(S)・弱み(W)・機会(O)・脅威(T)の頭文字。レポートで何百回書いたか……'
+  },
+  {
+    q: '次のうちMBAで最もよく使われる「言い訳」はどれ？（MBA川柳問題）',
+    options: ['明日やります', '仮説として……', 'データが足りない', 'バイアスがかかっている'],
+    correct: 1,
+    feedback: '答えは「仮説として……」！これを言えば何でも許される魔法のフレーズ。次点は「バイアスがかかっている」（自分への批判回避）。'
+  },
+  {
+    q: 'ポーターの「5つの力」に含まれないのはどれ？',
+    options: ['買い手の交渉力', '売り手の交渉力', '代替品の脅威', 'マーケティングの力'],
+    correct: 3,
+    feedback: '正解！「マーケティングの力」は5フォースに含まれません。5つは①新規参入、②売り手、③買い手、④代替品、⑤競合他社の脅威です。'
+  },
+  {
+    q: 'MBA生が金曜夜にやりがちな行動は？（経験則問題）',
+    options: ['パリピして飲む', 'レポートを書く', '来週の準備をする', 'ひたすら寝る'],
+    correct: 1,
+    feedback: '正解（?)！金曜夜もレポートを書くのがMBA生の宿命。でも今日だけは休んでください。それがこのサイトの存在意義です 🙏'
+  },
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+
+function initQuiz() {
+  currentQ = 0;
+  score = 0;
+  answered = false;
+  document.getElementById('quizResult').style.display = 'none';
+  document.getElementById('quizMain').style.display = 'block';
+  document.getElementById('scoreNum').textContent = '0';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[currentQ];
+  // Progress dots
+  let dots = '';
+  for (let i = 0; i < questions.length; i++) {
+    const cls = i < currentQ ? 'done' : i === currentQ ? 'current' : '';
+    dots += `<div class="progress-dot ${cls}"></div>`;
+  }
+  document.getElementById('quizProgress').innerHTML = dots;
+  document.getElementById('questionText').textContent = `Q${currentQ + 1}. ${q.q}`;
+  document.getElementById('nextQuizBtn').style.display = 'none';
+  document.getElementById('quizFeedback').style.display = 'none';
+
+  let opts = '';
+  q.options.forEach((opt, i) => {
+    opts += `<button class="quiz-option" onclick="answerQuiz(${i})">${opt}</button>`;
+  });
+  document.getElementById('optionsList').innerHTML = opts;
+}
+
+function answerQuiz(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const btns = document.querySelectorAll('.quiz-option');
+  btns.forEach(b => b.disabled = true);
+  btns[idx].classList.add(idx === q.correct ? 'correct' : 'wrong');
+  if (idx !== q.correct) btns[q.correct].classList.add('correct');
+  
+  const fb = document.getElementById('quizFeedback');
+  fb.style.display = 'block';
+  fb.className = 'quiz-feedback ' + (idx === q.correct ? 'correct-fb' : 'wrong-fb');
+  fb.textContent = (idx === q.correct ? '✅ ' : '❌ ') + q.feedback;
+  
+  if (idx === q.correct) {
+    score++;
+    document.getElementById('scoreNum').textContent = score;
+  }
+  
+  document.getElementById('nextQuizBtn').style.display = 'inline-block';
+  document.getElementById('nextQuizBtn').textContent = currentQ < questions.length - 1 ? '次の問題 →' : '結果を見る 🎯';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizMain').style.display = 'none';
+  document.getElementById('quizResult').style.display = 'block';
+  
+  const pct = score / questions.length;
+  let emoji, msg;
+  if (pct === 1) { emoji = '🏆'; msg = '満点！さすがMBA生。あとはレポートを書くだけです（また始まった）'; fireConfetti(); }
+  else if (pct >= 0.8) { emoji = '🌟'; msg = 'ほぼ完璧！MBA脳が完全に覚醒してます。休憩できてますか？'; }
+  else if (pct >= 0.6) { emoji = '👍'; msg = '合格点！休憩しながらもしっかり学んでいる。さすがです。'; }
+  else { emoji = '😅'; msg = 'ドンマイ！こういう時こそ「仮説として、次回は改善できる」と言いましょう。'; }
+  
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultScore').textContent = `${score} / ${questions.length} 問正解`;
+  document.getElementById('resultMsg').textContent = msg;
+}
+
+function restartQuiz() {
+  initQuiz();
+}
+
+function fireConfetti() {
+  const colors = ['#ff6b35', '#ffd166', '#06d6a0', '#ff4b8b', '#a8edea'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    el.style.animationDelay = (Math.random() * 0.5) + 's';
+    el.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+}
+
+// ===== HEAL =====
+const heals = [
+  { emoji: '🌿', text: '深呼吸して。\nあなたはすでに十分すごい。' },
+  { emoji: '☕', text: 'コーヒーを一杯、ゆっくり飲もう。\nその5分が、次の3時間を支える。' },
+  { emoji: '🌙', text: '今夜眠れなくても大丈夫。\nやったことは、消えない。' },
+  { emoji: '🌈', text: '卒業したとき、\nこの苦しさが誇りに変わる。' },
+  { emoji: '🤝', text: 'グループワークの仲間も\n同じ量だけ消耗している。みんな友達だ。' },
+  { emoji: '🦋', text: 'フレームワークより、\n考え続けた時間の方が、あなたを変える。' },
+  { emoji: '🌸', text: '今日のあなたは、\n昨日より少しだけ強くなっている。' },
+];
+
+let healIndex = 0;
+
+function nextHeal() {
+  healIndex = (healIndex + 1) % heals.length;
+  const h = heals[healIndex];
+  document.getElementById('healEmoji').textContent = h.emoji;
+  document.getElementById('healText').innerHTML = h.text.replace(/\n/g, '<br>');
+  document.getElementById('healEmoji').style.animation = 'none';
+  setTimeout(() => document.getElementById('healEmoji').style.animation = 'breathe 4s ease-in-out infinite', 10);
+}
+</script>
+</body>
+</html>
